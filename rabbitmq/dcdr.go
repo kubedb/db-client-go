@@ -41,7 +41,19 @@ const (
 	// LinkUser is the internal user of the cross-DC link; the fence never revokes it. It mirrors
 	// apimachinery's RabbitMQDCDRLinkUser.
 	LinkUser = "kubedb-dcdr-link"
+	// ForgetParameter is the global parameter the hub writes on a data center whose scale-down
+	// removed one or more nodes. The coordinator's reaper reads it and runs forget_cluster_node for
+	// each listed node that is still a down cluster member, so a scale-down leaves no ghost. Only
+	// deliberately removed nodes are ever listed, so a node that is merely restarting is never
+	// forgotten.
+	ForgetParameter = "kubedb-dcdr-forget"
 )
+
+// ForgetList is the value of the ForgetParameter: the nodes the hub asks the reaper to forget. It
+// is an object (not a bare array) because a RabbitMQ global parameter's value is a JSON object.
+type ForgetList struct {
+	Nodes []string `json:"nodes"`
+}
 
 // ManagementDefaultTimeout bounds one management API request. A data center that black-holes
 // traffic must fail a call quickly, or it holds the whole orchestrator pass.
@@ -118,6 +130,28 @@ func (c *ManagementClient) DeleteParameter(name string) error {
 		return nil
 	}
 	return closeBody(resp, err)
+}
+
+// NodeStatus is one cluster member and whether it is currently running, as the DC-DR coordinator's
+// reaper reads them to find scaled-down members that linger as permanently down nodes (ghosts).
+type NodeStatus struct {
+	Name    string
+	Running bool
+}
+
+// ClusterNodes lists the RabbitMQ cluster's member nodes and whether each is running. The
+// management API has no node-removal call, so the reaper only reads membership here and forgets a
+// ghost with rabbitmqctl; this is the read side of that.
+func (c *ManagementClient) ClusterNodes() ([]NodeStatus, error) {
+	nodes, err := c.ListNodes()
+	if err != nil {
+		return nil, err
+	}
+	out := make([]NodeStatus, 0, len(nodes))
+	for _, n := range nodes {
+		out = append(out, NodeStatus{Name: n.Name, Running: n.IsRunning})
+	}
+	return out, nil
 }
 
 // closeBody closes a response body the rabbit-hole call handed back.
