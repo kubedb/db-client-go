@@ -250,6 +250,25 @@ func (c *RestClient) NumberOfNodes(ctx context.Context) (int32, error) {
 	return out.NumberOfNodes, nil
 }
 
+// SetUserPassword changes user's password on this cluster's security realm. It branches on the
+// distribution: Elastic Stack uses the x-pack security API (POST /_security/user/<user>/_password),
+// OpenSearch the security plugin's internal-users API (PATCH /_plugins/_security/api/internalusers/
+// <user>). The caller must be authenticated as a user able to manage security (the admin user).
+// The security realm does not replicate across DC-DR data centers (the .security /
+// .opendistro_security index is per cluster), so a credential rotation has to call this on every
+// member DC's cluster.
+func (c *RestClient) SetUserPassword(ctx context.Context, user, password string) error {
+	u := url.PathEscape(user)
+	if c.Distribution() == DistributionOpenSearch {
+		body := []map[string]string{{"op": "replace", "path": "/password", "value": password}}
+		_, err := c.do(ctx, http.MethodPatch, "/_plugins/_security/api/internalusers/"+u, body, nil)
+		return err
+	}
+	body := map[string]string{"password": password}
+	_, err := c.do(ctx, http.MethodPost, "/_security/user/"+u+"/_password", body, nil)
+	return err
+}
+
 // ClusterHealth returns the cluster's health status (green, yellow, red) and node count.
 func (c *RestClient) ClusterHealth(ctx context.Context) (string, int32, error) {
 	var out struct {
