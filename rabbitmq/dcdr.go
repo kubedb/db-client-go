@@ -31,10 +31,6 @@ import (
 )
 
 const (
-	// PermitParameter is the global parameter the hub writes on the active data center. It mirrors
-	// apimachinery's RabbitMQDCDRPermitParameter (a fixed wire value, inlined so this client does
-	// not pin a specific apimachinery version).
-	PermitParameter = "kubedb-dcdr-permit"
 	// FenceStateParameter holds the saved vhost permissions of a fenced data center. It mirrors
 	// apimachinery's RabbitMQDCDRPermissionsParameter.
 	FenceStateParameter = "kubedb-dcdr-permissions"
@@ -60,8 +56,8 @@ type ForgetList struct {
 const ManagementDefaultTimeout = 15 * time.Second
 
 // ManagementClient is a management API client of one RabbitMQ cluster, used by the DC-DR hub
-// orchestrator and the spoke fence agent for the global parameters that carry the permit and the
-// saved permissions.
+// orchestrator and the spoke fence agent for the global parameters that carry the saved
+// permissions and the forget list.
 type ManagementClient struct {
 	*rmqhttp.Client
 }
@@ -164,18 +160,6 @@ func closeBody(resp *http.Response, err error) error {
 
 // Done turns a (response, error) pair of a rabbit-hole mutation into its error, closing the body.
 func Done(resp *http.Response, err error) error { return closeBody(resp, err) }
-
-// Permit is written by the hub as a global parameter of the active data center's cluster once that
-// data center may take client traffic. The spoke fence agent keeps the application users revoked
-// unless the marker freshly names the data center AND this permit names it for the same primary
-// Lease. The hub deletes the permit from every non-active data center it can reach.
-type Permit struct {
-	DC               string    `json:"dc"`
-	LeaseName        string    `json:"leaseName"`
-	LeaseUID         string    `json:"leaseUID,omitempty"`
-	LeaseTransitions int32     `json:"leaseTransitions"`
-	IssuedAt         time.Time `json:"issuedAt"`
-}
 
 // FenceState is the fence agent's own record: the vhost permissions it removed (and the hub's copy
 // of the active data center's permissions on a standby), so opening restores exactly them.
