@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-package elasticsearch
+package dcdr
 
 import (
 	"bytes"
@@ -29,15 +29,6 @@ import (
 	"strings"
 	"sync"
 )
-
-// CCRCapable is implemented by the clients that support cross-cluster replication: the
-// Elastic Stack clients (7.x, 8.x, 9.x) through Elastic CCR, and the OpenSearch clients (2.x,
-// 3.x) through the cross-cluster-replication plugin. Callers type-assert an ESClient to it:
-//
-//	if c, ok := client.ESClient.(CCRCapable); ok { ccr := c.CCR() }
-type CCRCapable interface {
-	CCR() CCRClient
-}
 
 // CCRClient is the REST surface used to set up, observe and promote cross-cluster
 // replication between two Elasticsearch or two OpenSearch clusters. Every call is issued
