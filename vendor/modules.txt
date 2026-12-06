@@ -3437,7 +3437,7 @@ kmodules.xyz/offshoot-api/api/v1
 kmodules.xyz/offshoot-api/api/v1/conversion
 kmodules.xyz/offshoot-api/api/v2
 kmodules.xyz/offshoot-api/util
-# kubedb.dev/apimachinery v0.69.0
+# kubedb.dev/apimachinery v0.69.1-0.20261203092505-dbac149e2347
 ## explicit; go 1.26.0
 kubedb.dev/apimachinery/apis
 kubedb.dev/apimachinery/apis/catalog
@@ -3459,7 +3459,7 @@ kubedb.dev/apimachinery/pkg/utils/raft
 ## explicit; go 1.26.0
 kubeops.dev/operator-shard-manager/api/v1alpha1
 kubeops.dev/operator-shard-manager/crds
-# kubeops.dev/petset v0.2.0
+# kubeops.dev/petset v0.2.1-0.20261010193901-7be15d36e9d4
 ## explicit; go 1.24.0
 kubeops.dev/petset/apis/apps/v1
 kubeops.dev/petset/client/clientset/versioned/scheme

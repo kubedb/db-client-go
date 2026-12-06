@@ -640,15 +640,12 @@ func (o *KubeDBClientBuilder) getDefaultTLSConfig() (*tls.Config, error) {
 	return defaultTLSConfig, nil
 }
 
-// dcdrEnabledAnnotation marks a distributed DC-DR Elasticsearch. Its clusters run on the DC
-// spoke clusters, one per DC, and its <db> Service selects the active DC's, so the operator
-// on the hub reaches it over the KubeSlice overlay.
-const dcdrEnabledAnnotation = "dr.kubedb.com/enabled"
-
-// ServiceURL is the REST endpoint of the database's Service.
+// ServiceURL is the REST endpoint of the database's Service. A distributed DC-DR Elasticsearch
+// runs one cluster per DC on the spoke clusters and its <db> Service selects the active DC's, so
+// the operator on the hub reaches it over the KubeSlice overlay.
 func (o *KubeDBClientBuilder) ServiceURL() string {
 	domain := "svc"
-	if o.db.GetAnnotations()[dcdrEnabledAnnotation] == "true" {
+	if o.db.IsDCDRDistributed() {
 		domain = "svc." + kubedb.KubeSliceDomainSuffix
 	}
 	return fmt.Sprintf("%v://%s.%s.%s:%d", o.db.GetConnectionScheme(), o.db.ServiceName(), o.db.GetNamespace(), domain, kubedb.ElasticsearchRestPort)
