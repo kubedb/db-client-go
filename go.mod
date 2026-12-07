@@ -46,7 +46,7 @@ require (
 	k8s.io/klog/v2 v2.130.1
 	kmodules.xyz/client-go v0.34.7
 	kmodules.xyz/custom-resources v0.34.0
-	kubedb.dev/apimachinery v0.69.0
+	kubedb.dev/apimachinery v0.69.1-0.20261203092505-dbac149e2347
 	sigs.k8s.io/controller-runtime v0.22.4
 	xorm.io/xorm v1.3.11
 )
@@ -259,7 +259,7 @@ require (
 	kmodules.xyz/monitoring-agent-api v0.34.1 // indirect
 	kmodules.xyz/offshoot-api v0.34.0 // indirect
 	kubeops.dev/operator-shard-manager v0.0.7 // indirect
-	kubeops.dev/petset v0.2.0 // indirect
+	kubeops.dev/petset v0.2.1-0.20261010193901-7be15d36e9d4 // indirect
 	kubeops.dev/sidekick v0.0.17 // indirect
 	kubestash.dev/apimachinery v0.32.0 // indirect
 	open-cluster-management.io/api v1.2.0 // indirect
