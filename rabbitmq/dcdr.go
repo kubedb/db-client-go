@@ -43,6 +43,15 @@ const (
 	// deliberately removed nodes are ever listed, so a node that is merely restarting is never
 	// forgotten.
 	ForgetParameter = "kubedb-dcdr-forget"
+
+	// ShovelPrefix prefixes the dynamic shovel of every replicated exchange (a standby DC drains the
+	// active DC's outbox through it). It mirrors apimachinery's RabbitMQDCDRShovelPrefix. The
+	// coordinator deletes these when its DC becomes active, so it stops following the old active.
+	ShovelPrefix = "dr-link-"
+	// StandbyPolicyName is the operator policy that bounds a standby DC's queues. It must match the
+	// RabbitMQ operator's dcdr.StandbyPolicyName byte for byte; the coordinator drops it when its DC
+	// becomes active.
+	StandbyPolicyName = "kubedb-dcdr-standby"
 )
 
 // ForgetList is the value of the ForgetParameter: the nodes the hub asks the reaper to forget. It
