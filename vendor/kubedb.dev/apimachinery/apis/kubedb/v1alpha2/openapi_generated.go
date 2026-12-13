@@ -536,6 +536,9 @@ func GetOpenAPIDefinitions(ref common.ReferenceCallback) map[string]common.OpenA
 		"kmodules.xyz/monitoring-agent-api/api/v1.MonitoringPresets":                                 schema_kmodulesxyz_monitoring_agent_api_api_v1_MonitoringPresets(ref),
 		"kmodules.xyz/monitoring-agent-api/api/v1.MonitoringPresetsForm":                             schema_kmodulesxyz_monitoring_agent_api_api_v1_MonitoringPresetsForm(ref),
 		"kmodules.xyz/monitoring-agent-api/api/v1.MonitoringPresetsSpec":                             schema_kmodulesxyz_monitoring_agent_api_api_v1_MonitoringPresetsSpec(ref),
+		"kmodules.xyz/monitoring-agent-api/api/v1.PersesConfig":                                      schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesConfig(ref),
+		"kmodules.xyz/monitoring-agent-api/api/v1.PersesContext":                                     schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesContext(ref),
+		"kmodules.xyz/monitoring-agent-api/api/v1.PersesDashboardSpec":                               schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesDashboardSpec(ref),
 		"kmodules.xyz/monitoring-agent-api/api/v1.Prometheus":                                        schema_kmodulesxyz_monitoring_agent_api_api_v1_Prometheus(ref),
 		"kmodules.xyz/monitoring-agent-api/api/v1.PrometheusConfig":                                  schema_kmodulesxyz_monitoring_agent_api_api_v1_PrometheusConfig(ref),
 		"kmodules.xyz/monitoring-agent-api/api/v1.PrometheusContext":                                 schema_kmodulesxyz_monitoring_agent_api_api_v1_PrometheusContext(ref),
@@ -31046,6 +31049,135 @@ func schema_kmodulesxyz_monitoring_agent_api_api_v1_MonitoringPresetsSpec(ref co
 	}
 }
 
+func schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesConfig(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Type: []string{"object"},
+				Properties: map[string]spec.Schema{
+					"url": {
+						SchemaProps: spec.SchemaProps{
+							Default: "",
+							Type:    []string{"string"},
+							Format:  "",
+						},
+					},
+					"service": {
+						SchemaProps: spec.SchemaProps{
+							Default: map[string]interface{}{},
+							Ref:     ref("kmodules.xyz/monitoring-agent-api/api/v1.ServiceSpec"),
+						},
+					},
+					"basicAuth": {
+						SchemaProps: spec.SchemaProps{
+							Default: map[string]interface{}{},
+							Ref:     ref("kmodules.xyz/monitoring-agent-api/api/v1.BasicAuth"),
+						},
+					},
+					"bearerToken": {
+						SchemaProps: spec.SchemaProps{
+							Default: "",
+							Type:    []string{"string"},
+							Format:  "",
+						},
+					},
+					"tls": {
+						SchemaProps: spec.SchemaProps{
+							Default: map[string]interface{}{},
+							Ref:     ref("kmodules.xyz/monitoring-agent-api/api/v1.TLSConfig"),
+						},
+					},
+					"dashboard": {
+						SchemaProps: spec.SchemaProps{
+							Default: map[string]interface{}{},
+							Ref:     ref("kmodules.xyz/monitoring-agent-api/api/v1.PersesDashboardSpec"),
+						},
+					},
+				},
+				Required: []string{"url", "service", "basicAuth", "bearerToken", "tls", "dashboard"},
+			},
+		},
+		Dependencies: []string{
+			"kmodules.xyz/monitoring-agent-api/api/v1.BasicAuth", "kmodules.xyz/monitoring-agent-api/api/v1.PersesDashboardSpec", "kmodules.xyz/monitoring-agent-api/api/v1.ServiceSpec", "kmodules.xyz/monitoring-agent-api/api/v1.TLSConfig"},
+	}
+}
+
+func schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesContext(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Type: []string{"object"},
+				Properties: map[string]spec.Schema{
+					"projectName": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"string"},
+							Format: "",
+						},
+					},
+					"projectID": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"integer"},
+							Format: "int64",
+						},
+					},
+					"folderName": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"string"},
+							Format: "",
+						},
+					},
+					"folderID": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"integer"},
+							Format: "int64",
+						},
+					},
+					"datasource": {
+						SchemaProps: spec.SchemaProps{
+							Type:   []string{"string"},
+							Format: "",
+						},
+					},
+				},
+			},
+		},
+	}
+}
+
+func schema_kmodulesxyz_monitoring_agent_api_api_v1_PersesDashboardSpec(ref common.ReferenceCallback) common.OpenAPIDefinition {
+	return common.OpenAPIDefinition{
+		Schema: spec.Schema{
+			SchemaProps: spec.SchemaProps{
+				Type: []string{"object"},
+				Properties: map[string]spec.Schema{
+					"projectName": {
+						SchemaProps: spec.SchemaProps{
+							Default: "",
+							Type:    []string{"string"},
+							Format:  "",
+						},
+					},
+					"folderName": {
+						SchemaProps: spec.SchemaProps{
+							Default: "",
+							Type:    []string{"string"},
+							Format:  "",
+						},
+					},
+					"datasource": {
+						SchemaProps: spec.SchemaProps{
+							Default: "",
+							Type:    []string{"string"},
+							Format:  "",
+						},
+					},
+				},
+				Required: []string{"projectName", "folderName", "datasource"},
+			},
+		},
+	}
+}
+
 func schema_kmodulesxyz_monitoring_agent_api_api_v1_Prometheus(ref common.ReferenceCallback) common.OpenAPIDefinition {
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
@@ -34791,12 +34923,12 @@ func schema_apimachinery_apis_kubedb_v1alpha2_ClickHouseDisasterRecoveryStatus(r
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "ClickHouseDisasterRecoveryStatus reports the DC-DR view of a distributed ClickHouse.",
+				Description: "ClickHouseDisasterRecoveryStatus reports the DC-DR view of a distributed ClickHouse.\n\nProtected reports whether the standby data center can take over within the lag budgets, as of a fresh observation: its learner and replicas follow the active data center.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"activeDC": {
 						SchemaProps: spec.SchemaProps{
-							Description: "ActiveDC is the data center that holds the primary-DC Lease and runs the Keeper voters.",
+							Description: "ActiveDC is the data center that holds the primary-DC Lease and serves writes.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -34816,7 +34948,7 @@ func schema_apimachinery_apis_kubedb_v1alpha2_ClickHouseDisasterRecoveryStatus(r
 					},
 					"protected": {
 						SchemaProps: spec.SchemaProps{
-							Description: "Protected reports whether the standby data center can take over within the lag budgets, as of a fresh observation: its learner and replicas follow the active data center.",
+							Description: "Protected reports whether a data center other than the active one can take over within the lag budget, as of a fresh observation. nil means unknown, which must be treated as unprotected.",
 							Type:        []string{"boolean"},
 							Format:      "",
 						},
@@ -41597,12 +41729,12 @@ func schema_apimachinery_apis_kubedb_v1alpha2_MilvusDisasterRecoveryStatus(ref c
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "MilvusDisasterRecoveryStatus reports the per data center DC-DR view of a Milvus.",
+				Description: "MilvusDisasterRecoveryStatus reports the per data center DC-DR view of a Milvus.\n\nProtected reports whether a standby data center receives the primary's WAL within the lag budget, as of a fresh observation.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"activeDC": {
 						SchemaProps: spec.SchemaProps{
-							Description: "ActiveDC is the data center that holds the primary-DC Lease.",
+							Description: "ActiveDC is the data center that holds the primary-DC Lease and serves writes.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -41610,6 +41742,26 @@ func schema_apimachinery_apis_kubedb_v1alpha2_MilvusDisasterRecoveryStatus(ref c
 					"phase": {
 						SchemaProps: spec.SchemaProps{
 							Description: "Phase is the DC-DR phase.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"lastTransitionTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "LastTransitionTime is when ActiveDC last changed.",
+							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
+						},
+					},
+					"protected": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Protected reports whether a data center other than the active one can take over within the lag budget, as of a fresh observation. nil means unknown, which must be treated as unprotected.",
+							Type:        []string{"boolean"},
+							Format:      "",
+						},
+					},
+					"protectionMessage": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ProtectionMessage explains the current value of Protected.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -41626,26 +41778,6 @@ func schema_apimachinery_apis_kubedb_v1alpha2_MilvusDisasterRecoveryStatus(ref c
 									},
 								},
 							},
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "LastTransitionTime is when ActiveDC last changed.",
-							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
-						},
-					},
-					"protected": {
-						SchemaProps: spec.SchemaProps{
-							Description: "Protected reports whether a standby data center receives the primary's WAL within the lag budget, as of a fresh observation.",
-							Type:        []string{"boolean"},
-							Format:      "",
-						},
-					},
-					"protectionMessage": {
-						SchemaProps: spec.SchemaProps{
-							Description: "ProtectionMessage explains the current value of Protected.",
-							Type:        []string{"string"},
-							Format:      "",
 						},
 					},
 					"lastProtectedAt": {
@@ -46918,12 +47050,12 @@ func schema_apimachinery_apis_kubedb_v1alpha2_RabbitMQDisasterRecoveryStatus(ref
 	return common.OpenAPIDefinition{
 		Schema: spec.Schema{
 			SchemaProps: spec.SchemaProps{
-				Description: "RabbitMQDisasterRecoveryStatus reports the per data center DC-DR view of a distributed RabbitMQ.",
+				Description: "RabbitMQDisasterRecoveryStatus reports the per data center DC-DR view of a distributed RabbitMQ.\n\nProtected reports whether a standby data center has a running shovel for every replicated exchange and the outbox backlog is within spec.disasterRecovery.maxLagMessages, as of a fresh observation.",
 				Type:        []string{"object"},
 				Properties: map[string]spec.Schema{
 					"activeDC": {
 						SchemaProps: spec.SchemaProps{
-							Description: "ActiveDC is the data center that currently holds the primary DC Lease and takes client traffic.",
+							Description: "ActiveDC is the data center that holds the primary-DC Lease and serves writes.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -46931,6 +47063,26 @@ func schema_apimachinery_apis_kubedb_v1alpha2_RabbitMQDisasterRecoveryStatus(ref
 					"phase": {
 						SchemaProps: spec.SchemaProps{
 							Description: "Phase is the DC-DR phase.",
+							Type:        []string{"string"},
+							Format:      "",
+						},
+					},
+					"lastTransitionTime": {
+						SchemaProps: spec.SchemaProps{
+							Description: "LastTransitionTime is when ActiveDC last changed.",
+							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
+						},
+					},
+					"protected": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Protected reports whether a data center other than the active one can take over within the lag budget, as of a fresh observation. nil means unknown, which must be treated as unprotected.",
+							Type:        []string{"boolean"},
+							Format:      "",
+						},
+					},
+					"protectionMessage": {
+						SchemaProps: spec.SchemaProps{
+							Description: "ProtectionMessage explains the current value of Protected.",
 							Type:        []string{"string"},
 							Format:      "",
 						},
@@ -46947,26 +47099,6 @@ func schema_apimachinery_apis_kubedb_v1alpha2_RabbitMQDisasterRecoveryStatus(ref
 									},
 								},
 							},
-						},
-					},
-					"lastTransitionTime": {
-						SchemaProps: spec.SchemaProps{
-							Description: "LastTransitionTime is when ActiveDC last changed.",
-							Ref:         ref("k8s.io/apimachinery/pkg/apis/meta/v1.Time"),
-						},
-					},
-					"protected": {
-						SchemaProps: spec.SchemaProps{
-							Description: "Protected reports whether a standby data center has a running shovel for every replicated exchange and the outbox backlog is within spec.disasterRecovery.maxLagMessages, as of a fresh observation.",
-							Type:        []string{"boolean"},
-							Format:      "",
-						},
-					},
-					"protectionMessage": {
-						SchemaProps: spec.SchemaProps{
-							Description: "ProtectionMessage explains the current value of Protected.",
-							Type:        []string{"string"},
-							Format:      "",
 						},
 					},
 				},
@@ -47972,12 +48104,18 @@ func schema_apimachinery_apis_kubedb_v1alpha2_RedisSpec(ref common.ReferenceCall
 							Ref:         ref("kmodules.xyz/client-go/api/v1.HealthCheckSpec"),
 						},
 					},
+					"archiver": {
+						SchemaProps: spec.SchemaProps{
+							Description: "Archiver controls database backup using Archiver CR",
+							Ref:         ref("kubedb.dev/apimachinery/apis/kubedb/v1alpha2.Archiver"),
+						},
+					},
 				},
 				Required: []string{"version"},
 			},
 		},
 		Dependencies: []string{
-			"k8s.io/api/core/v1.LocalObjectReference", "k8s.io/api/core/v1.PersistentVolumeClaimSpec", "kmodules.xyz/client-go/api/v1.HealthCheckSpec", "kmodules.xyz/client-go/api/v1.TLSConfig", "kmodules.xyz/monitoring-agent-api/api/v1.AgentSpec", "kmodules.xyz/offshoot-api/api/v1.PodTemplateSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.AllowedConsumers", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.AutoOpsSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.CoordinatorSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.InitSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.NamedServiceTemplateSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.RedisClusterSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.RedisSentinelRef", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.SecretReference"},
+			"k8s.io/api/core/v1.LocalObjectReference", "k8s.io/api/core/v1.PersistentVolumeClaimSpec", "kmodules.xyz/client-go/api/v1.HealthCheckSpec", "kmodules.xyz/client-go/api/v1.TLSConfig", "kmodules.xyz/monitoring-agent-api/api/v1.AgentSpec", "kmodules.xyz/offshoot-api/api/v1.PodTemplateSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.AllowedConsumers", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.Archiver", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.AutoOpsSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.CoordinatorSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.InitSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.NamedServiceTemplateSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.RedisClusterSpec", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.RedisSentinelRef", "kubedb.dev/apimachinery/apis/kubedb/v1alpha2.SecretReference"},
 	}
 }
 

@@ -158,7 +158,7 @@ func Convert_v1alpha2_MariaDBSpec_To_v1_MariaDBSpec(in *MariaDBSpec, out *v1.Mar
 	if len(out.PodTemplate.Spec.Containers) > 0 {
 		out.PodTemplate.Spec.Containers[0].Name = kubedb.MariaDBContainerName // db container name used in petSet
 	}
-	out.ServiceTemplates = *(*[]v1.NamedServiceTemplateSpec)(unsafe.Pointer(&in.ServiceTemplates))
+	out.ServiceTemplates = *(*[]v1.MariaDBNamedServiceTemplateSpec)(unsafe.Pointer(&in.ServiceTemplates))
 	out.RequireSSL = in.RequireSSL
 	out.TLS = (*clientgoapiv1.TLSConfig)(unsafe.Pointer(in.TLS))
 	out.Halted = in.Halted
@@ -851,6 +851,12 @@ func Convert_v1_RedisSpec_To_v1alpha2_RedisSpec(in *v1.RedisSpec, out *RedisSpec
 	out.AllowedSchemas = (*AllowedConsumers)(unsafe.Pointer(in.AllowedSchemas))
 	out.HealthChecker = in.HealthChecker
 	return nil
+}
+
+// Convert_v1_RedisStatus_To_v1alpha2_RedisStatus is lossy and therefore cannot be
+// generated: DisasterRecovery is reported only in v1.
+func Convert_v1_RedisStatus_To_v1alpha2_RedisStatus(in *v1.RedisStatus, out *RedisStatus, s conversion.Scope) error {
+	return autoConvert_v1_RedisStatus_To_v1alpha2_RedisStatus(in, out, s)
 }
 
 func Convert_v1alpha2_PerconaXtraDBSpec_To_v1_PerconaXtraDBSpec(in *PerconaXtraDBSpec, out *v1.PerconaXtraDBSpec, s conversion.Scope) error {

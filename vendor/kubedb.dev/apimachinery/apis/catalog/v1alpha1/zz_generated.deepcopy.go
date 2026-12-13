@@ -3053,6 +3053,11 @@ func (in *MySQLVersionAllowlist) DeepCopyInto(out *MySQLVersionAllowlist) {
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
+	if in.InnoDBCluster != nil {
+		in, out := &in.InnoDBCluster, &out.InnoDBCluster
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
 	return
 }
 
@@ -3108,6 +3113,11 @@ func (in *MySQLVersionDenylist) DeepCopyInto(out *MySQLVersionDenylist) {
 	}
 	if in.GroupReplication != nil {
 		in, out := &in.GroupReplication, &out.GroupReplication
+		*out = make([]string, len(*in))
+		copy(*out, *in)
+	}
+	if in.InnoDBCluster != nil {
+		in, out := &in.InnoDBCluster, &out.InnoDBCluster
 		*out = make([]string, len(*in))
 		copy(*out, *in)
 	}
@@ -4874,6 +4884,7 @@ func (in *RedisVersionSpec) DeepCopyInto(out *RedisVersionSpec) {
 			(*in)[i].DeepCopyInto(&(*out)[i])
 		}
 	}
+	out.Archiver = in.Archiver
 	return
 }
 
