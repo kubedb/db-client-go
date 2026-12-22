@@ -309,6 +309,9 @@ func (c *ccrClient) DeleteRemoteCluster(ctx context.Context, alias string) error
 		"cluster.remote." + alias + ".mode":          nil,
 		"cluster.remote." + alias + ".proxy_address": nil,
 		"cluster.remote." + alias + ".seeds":         nil,
+		// A leftover proxy option makes the cluster reject removing the remote.
+		"cluster.remote." + alias + ".proxy_socket_connections": nil,
+		"cluster.remote." + alias + ".server_name":              nil,
 	}}
 	return c.do(ctx, http.MethodPut, "/_cluster/settings", nil, body, nil)
 }

@@ -43,6 +43,11 @@ const (
 	// deliberately removed nodes are ever listed, so a node that is merely restarting is never
 	// forgotten.
 	ForgetParameter = "kubedb-dcdr-forget"
+
+	// ShovelPrefix prefixes the cross-DC shovels; it mirrors apimachinery's RabbitMQDCDRShovelPrefix.
+	ShovelPrefix = "dr-link-"
+	// StandbyPolicyName is the standby queue policy; it must match the operator's dcdr.StandbyPolicyName.
+	StandbyPolicyName = "kubedb-dcdr-standby"
 )
 
 // ForgetList is the value of the ForgetParameter: the nodes the hub asks the reaper to forget. It
