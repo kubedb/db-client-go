@@ -45,17 +45,21 @@ func (f *fakeCCR) FollowInfo(context.Context) ([]FollowerInfo, error) {
 	}
 	return f.followAfter, nil
 }
+
 func (f *fakeCCR) RemoteInfo(context.Context) (map[string]RemoteClusterInfo, error) {
 	return f.remotes, nil
 }
+
 func (f *fakeCCR) DeleteRemoteCluster(_ context.Context, alias string) error {
 	f.deletedRemotes = append(f.deletedRemotes, alias)
 	return nil
 }
+
 func (f *fakeCCR) PauseFollow(_ context.Context, index string) error {
 	f.paused = append(f.paused, index)
 	return nil
 }
+
 func (f *fakeCCR) Promote(_ context.Context, indices []string) ([]string, error) {
 	f.promoted = append(f.promoted, indices...)
 	return nil, nil
