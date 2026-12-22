@@ -16,12 +16,7 @@ limitations under the License.
 
 package dcdr
 
-// ActiveDCLabel marks the pods of the data center that currently accepts writes. For a DC-DR
-// Elasticsearch opted into coordinator-local routing, the client search/index endpoint (the <db>
-// Service and its kubeslice ServiceExport) selects pods carrying this label set to "true", and the
-// elected-master coordinator sets it on its data center's pods when the marker names its DC and
-// removes it when fenced. So client routing follows the label the coordinator moves — like the
-// kubedb.com/role label mysql/milvus use — and re-points to the new active DC without the operator.
+// ActiveDCLabel marks the active data center's pods; the coordinator moves it and the client endpoint selects it.
 const ActiveDCLabel = "dr.kubedb.com/active"
 
 // ActiveDCLabelValue is the value ActiveDCLabel carries on an active data center's pods.

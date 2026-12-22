@@ -23,23 +23,8 @@ import (
 	"sort"
 )
 
-// PromoteLocal converts every cross data center CCR follower on THIS cluster into a writable
-// leader index. It is the data-center-local half of a DC-DR promotion: the elasticsearch-coordinator
-// calls it on its own pod when the marker names its data center, so a data center becomes writable on
-// the marker alone, without the hub orchestrator in the provisioner. The hub's promote path
-// (pkg/dcdr/promote.go) does the same mechanics with a cross-DC data-loss gate and journaling; this
-// is the gate-free, marker-only variant.
-//
-// It is idempotent and resumable: with no followers it only reopens any index a previous,
-// interrupted promotion left closed, then returns. Promotion is irreversible, so the caller must
-// ensure a single driver per data center (the coordinator gates it on this pod being the elected
-// master, mirroring how the Postgres coordinator promotes only on the raft leader).
-//
-// Every remote cluster is detached first (DeleteRemoteCluster) so an unfollow never hangs on an
-// unreachable old leader and the promoted data center stops pulling from any old leader; the hub
-// re-establishes following on the standby data centers later (ensureFollowing). This is marker-only:
-// it does not gate on replication lag, so writes the old active acknowledged but did not replicate
-// are the documented bounded loss of asynchronous CCR.
+// PromoteLocal converts every CCR follower on this cluster into a writable leader, without a lag
+// gate. It is idempotent; the caller must run it from a single pod per data center.
 func PromoteLocal(ctx context.Context, ccr CCRClient, dist Distribution) (promoted, leaseRemovalFailed []string, err error) {
 	followers, err := ccr.FollowInfo(ctx)
 	if err != nil {
@@ -50,8 +35,7 @@ func PromoteLocal(ctx context.Context, ccr CCRClient, dist Distribution) (promot
 		return nil, nil, reopenConverted(ctx, ccr)
 	}
 
-	// Detach every remote so an unfollow cannot hang on an unreachable old leader and this data
-	// center stops following anyone once it is active. Deleting a missing remote is a no-op.
+	// Detach every remote so an unfollow cannot hang on an unreachable old leader.
 	remotes, err := ccr.RemoteInfo(ctx)
 	if err != nil {
 		return nil, nil, err
@@ -104,8 +88,7 @@ func PromoteLocal(ctx context.Context, ccr CCRClient, dist Distribution) (promot
 	return names, leaseRemovalFailed, nil
 }
 
-// reopenConverted reopens any non-follower protected index this cluster left closed, which a
-// promotion interrupted between convert and reopen can produce.
+// reopenConverted reopens protected indices an interrupted promotion left closed.
 func reopenConverted(ctx context.Context, ccr CCRClient) error {
 	idx, err := ccr.ListUserIndices(ctx)
 	if err != nil {
@@ -123,11 +106,7 @@ func reopenConverted(ctx context.Context, ccr CCRClient) error {
 	return ccr.OpenIndices(ctx, closed)
 }
 
-// ElectedMasterNode returns the name of this cluster's elected master node (the Elasticsearch node
-// name, which defaults to the pod name). The elasticsearch-coordinator compares it to its own
-// POD_NAME so the irreversible local promotion runs from exactly one pod per data center — the
-// elected master promotes its own data center — the way the Postgres coordinator promotes only on
-// the raft leader. Works on Elasticsearch 7/8/9 and OpenSearch 2.x.
+// ElectedMasterNode returns the node name of this cluster's elected master (the pod name by default).
 func (c *RestClient) ElectedMasterNode(ctx context.Context) (string, error) {
 	var out []struct {
 		Node string `json:"node"`

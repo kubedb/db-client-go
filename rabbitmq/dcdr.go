@@ -44,13 +44,9 @@ const (
 	// forgotten.
 	ForgetParameter = "kubedb-dcdr-forget"
 
-	// ShovelPrefix prefixes the dynamic shovel of every replicated exchange (a standby DC drains the
-	// active DC's outbox through it). It mirrors apimachinery's RabbitMQDCDRShovelPrefix. The
-	// coordinator deletes these when its DC becomes active, so it stops following the old active.
+	// ShovelPrefix prefixes the cross-DC shovels; it mirrors apimachinery's RabbitMQDCDRShovelPrefix.
 	ShovelPrefix = "dr-link-"
-	// StandbyPolicyName is the operator policy that bounds a standby DC's queues. It must match the
-	// RabbitMQ operator's dcdr.StandbyPolicyName byte for byte; the coordinator drops it when its DC
-	// becomes active.
+	// StandbyPolicyName is the standby queue policy; it must match the operator's dcdr.StandbyPolicyName.
 	StandbyPolicyName = "kubedb-dcdr-standby"
 )
 
