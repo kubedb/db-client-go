@@ -65,7 +65,8 @@ func TestPutRemoteClusterUsesProxyMode(t *testing.T) {
 	if err := json.Unmarshal([]byte(c.body), &body); err != nil {
 		t.Fatal(err)
 	}
-	if body.Persistent["cluster.remote.dc-a.mode"] != "proxy" || body.Persistent["cluster.remote.dc-a.proxy_address"] != "10.2.0.146:30930" {
+	if body.Persistent["cluster.remote.dc-a.mode"] != "proxy" || body.Persistent["cluster.remote.dc-a.proxy_address"] != "10.2.0.146:30930" ||
+		body.Persistent["cluster.remote.dc-a.transport.ping_schedule"] != RemotePingSchedule {
 		t.Fatalf("unexpected settings %v", body.Persistent)
 	}
 }

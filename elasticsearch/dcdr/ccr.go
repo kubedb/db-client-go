@@ -296,10 +296,16 @@ func (c *ccrClient) ClusterUUID(ctx context.Context) (string, error) {
 	return out.ClusterUUID, nil
 }
 
+// RemotePingSchedule makes each node ping its connections to a remote cluster, so it detects a
+// half-open connection and reconnects. Without it a node whose proxy connection went dead behind
+// the slice gateway (the remote pods were replaced) keeps it and its followers stop reading.
+const RemotePingSchedule = "10s"
+
 func (c *ccrClient) PutRemoteCluster(ctx context.Context, alias, proxyAddress string) error {
 	body := map[string]any{"persistent": map[string]any{
-		"cluster.remote." + alias + ".mode":          "proxy",
-		"cluster.remote." + alias + ".proxy_address": proxyAddress,
+		"cluster.remote." + alias + ".mode":                    "proxy",
+		"cluster.remote." + alias + ".proxy_address":           proxyAddress,
+		"cluster.remote." + alias + ".transport.ping_schedule": RemotePingSchedule,
 	}}
 	return c.do(ctx, http.MethodPut, "/_cluster/settings", nil, body, nil)
 }
@@ -312,6 +318,7 @@ func (c *ccrClient) DeleteRemoteCluster(ctx context.Context, alias string) error
 		// A leftover proxy option makes the cluster reject removing the remote.
 		"cluster.remote." + alias + ".proxy_socket_connections": nil,
 		"cluster.remote." + alias + ".server_name":              nil,
+		"cluster.remote." + alias + ".transport.ping_schedule":  nil,
 	}}
 	return c.do(ctx, http.MethodPut, "/_cluster/settings", nil, body, nil)
 }
