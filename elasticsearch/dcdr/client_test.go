@@ -18,6 +18,7 @@ package dcdr
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -51,5 +52,33 @@ func TestRestClientStateRecovered(t *testing.T) {
 				t.Fatalf("StateRecovered = %v, %v; want %v", got, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestPutDocIfVersion(t *testing.T) {
+	var got []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = append(got, r.URL.RawQuery)
+		switch {
+		case r.URL.Query().Get("if_seq_no") == "7":
+			w.WriteHeader(http.StatusConflict)
+		default:
+			_, _ = w.Write([]byte(`{"_seq_no":8,"_primary_term":2}`))
+		}
+	}))
+	defer srv.Close()
+	c, err := NewRestClient(RestOptions{Endpoint: srv.URL})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ver, err := c.PutDocIfVersion(context.TODO(), "i", "d", map[string]int{}, nil)
+	if err != nil || *ver != (DocVersion{SeqNo: 8, PrimaryTerm: 2}) {
+		t.Fatalf("create: %v %v", ver, err)
+	}
+	if _, err := c.PutDocIfVersion(context.TODO(), "i", "d", map[string]int{}, &DocVersion{SeqNo: 7, PrimaryTerm: 2}); !errors.Is(err, ErrVersionConflict) {
+		t.Fatalf("stale write: %v, want ErrVersionConflict", err)
+	}
+	if got[0] != "op_type=create&refresh=true" || got[1] != "if_primary_term=2&if_seq_no=7&refresh=true" {
+		t.Fatalf("queries %q", got)
 	}
 }

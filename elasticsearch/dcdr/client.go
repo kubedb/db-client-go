@@ -27,11 +27,13 @@ import (
 	"crypto/tls"
 	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -201,28 +203,71 @@ func (c *RestClient) do(ctx context.Context, method, path string, body any, out 
 	return res.StatusCode, nil
 }
 
+// DocVersion identifies one version of a document, for writes that must not overwrite a
+// concurrent change (optimistic concurrency control).
+type DocVersion struct {
+	SeqNo       int64 `json:"_seq_no"`
+	PrimaryTerm int64 `json:"_primary_term"`
+}
+
+// ErrVersionConflict means the document changed after it was read.
+var ErrVersionConflict = errors.New("document changed since it was read")
+
 // GetDoc reads a document's _source into out. found is false for a missing index or document.
 func (c *RestClient) GetDoc(ctx context.Context, index, id string, out any) (bool, error) {
+	ver, err := c.GetDocVersion(ctx, index, id, out)
+	return ver != nil, err
+}
+
+// GetDocVersion is GetDoc that also returns the version to pass to PutDocIfVersion; the version is
+// nil for a missing index or document.
+func (c *RestClient) GetDocVersion(ctx context.Context, index, id string, out any) (*DocVersion, error) {
 	var res struct {
+		DocVersion
 		Found  bool            `json:"found"`
 		Source json.RawMessage `json:"_source"`
 	}
 	status, err := c.do(ctx, http.MethodGet, "/"+url.PathEscape(index)+"/_doc/"+url.PathEscape(id), nil, &res)
 	if err != nil || status == http.StatusNotFound || !res.Found {
-		return false, err
+		return nil, err
 	}
-	return true, json.Unmarshal(res.Source, out)
+	return &res.DocVersion, json.Unmarshal(res.Source, out)
 }
 
 // PutDoc writes a document and refreshes so the next GetDoc sees it.
 func (c *RestClient) PutDoc(ctx context.Context, index, id string, v any) error {
-	_, err := c.do(ctx, http.MethodPut, "/"+url.PathEscape(index)+"/_doc/"+url.PathEscape(id)+"?refresh=true", v, nil)
+	_, err := c.do(ctx, http.MethodPut, docPath(index, id)+"?refresh=true", v, nil)
 	return err
+}
+
+// PutDocIfVersion writes a document only if it is still at ver, or, for a nil ver, only if it does
+// not exist yet. It returns the new version, or ErrVersionConflict.
+func (c *RestClient) PutDocIfVersion(ctx context.Context, index, id string, v any, ver *DocVersion) (*DocVersion, error) {
+	q := url.Values{"refresh": {"true"}}
+	if ver == nil {
+		q.Set("op_type", "create")
+	} else {
+		q.Set("if_seq_no", strconv.FormatInt(ver.SeqNo, 10))
+		q.Set("if_primary_term", strconv.FormatInt(ver.PrimaryTerm, 10))
+	}
+	var out DocVersion
+	status, err := c.do(ctx, http.MethodPut, docPath(index, id)+"?"+q.Encode(), v, &out)
+	if status == http.StatusConflict {
+		return nil, ErrVersionConflict
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func docPath(index, id string) string {
+	return "/" + url.PathEscape(index) + "/_doc/" + url.PathEscape(id)
 }
 
 // DeleteDoc deletes a document; a missing document or index is not an error.
 func (c *RestClient) DeleteDoc(ctx context.Context, index, id string) error {
-	_, err := c.do(ctx, http.MethodDelete, "/"+url.PathEscape(index)+"/_doc/"+url.PathEscape(id)+"?refresh=true", nil, nil)
+	_, err := c.do(ctx, http.MethodDelete, docPath(index, id)+"?refresh=true", nil, nil)
 	return err
 }
 
