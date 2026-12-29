@@ -35,6 +35,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -58,6 +59,7 @@ const (
 // RestClient talks to one Elasticsearch or OpenSearch cluster with basic auth.
 type RestClient struct {
 	base     *url.URL
+	mu       sync.RWMutex // guards username and password, which SetCredentials replaces
 	username string
 	password string
 	hc       *http.Client
@@ -127,10 +129,24 @@ func (c *RestClient) Perform(req *http.Request) (*http.Response, error) {
 	u.RawQuery = req.URL.RawQuery
 	req.URL = &u
 	req.Host = u.Host
-	if c.username != "" {
-		req.SetBasicAuth(c.username, c.password)
+	if user, pass := c.credentials(); user != "" {
+		req.SetBasicAuth(user, pass)
 	}
 	return c.hc.Do(req)
+}
+
+// SetCredentials replaces the basic-auth credentials of later requests, for a long-running client
+// whose password is rotated.
+func (c *RestClient) SetCredentials(username, password string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.username, c.password = username, password
+}
+
+func (c *RestClient) credentials() (string, string) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.username, c.password
 }
 
 // CCR returns the cross-cluster replication client for this cluster: Elastic CCR, or the
