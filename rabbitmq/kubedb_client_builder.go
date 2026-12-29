@@ -226,10 +226,12 @@ func (o *KubeDBClientBuilder) GetRabbitMQClient() (*Client, error) {
 			extraConfigProperties.SetClientConnectionName(o.connName)
 		}
 
+		// TLSClientConfig only applies to an amqps URL (a DC-DR database reached over the slice).
 		rabbitConnection, err := amqp.DialConfig(o.amqpURL, amqp.Config{
-			Vhost:      o.vhost,
-			Locale:     "en_US",
-			Properties: extraConfigProperties,
+			Vhost:           o.vhost,
+			Locale:          "en_US",
+			Properties:      extraConfigProperties,
+			TLSClientConfig: tlsConfig,
 		})
 		if err != nil {
 			klog.Error(err, "Failed to connect to rabbitmq")
